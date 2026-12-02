@@ -299,7 +299,7 @@ export default function Explore() {
                 No books found for this search.
               </ThemedText>
             </ThemedView>
-          ) : null
+          ) : undefined
         }
       />
     </ThemedView>

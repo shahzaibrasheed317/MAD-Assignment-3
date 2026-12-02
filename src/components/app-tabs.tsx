@@ -1,8 +1,8 @@
-import { Tabs } from 'expo-router';
+import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { View, Text, Pressable, Image, StyleSheet } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 
-function CustomTabBar({ state, navigation }: any) {
+function CustomTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const colors = useTheme();
 
   const tabs = [
@@ -34,17 +34,22 @@ function CustomTabBar({ state, navigation }: any) {
       ]}
     >
       {tabs.map((tab, index) => {
-        const isFocused = state.index === index;
+        const routeIndex = state.routes.findIndex((r) => r.name === tab.name);
+        const route = routeIndex >= 0 ? state.routes[routeIndex] : state.routes[index];
+        const isFocused = routeIndex >= 0 ? state.index === routeIndex : state.index === index;
 
         const onPress = () => {
-          const event = navigation.emit({
+          if (!route) {
+            return;
+          }
+          const event = emitter.emit({
             type: 'tabPress',
-            target: state.routes[index].key,
+            target: route.key,
             canPreventDefault: true,
           });
 
           if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(state.routes[index].name);
+            navigateToTab(route.key);
           }
         };
 
